@@ -12,7 +12,7 @@ from tools import collect_from_gdelt, collect_from_newsapi, analyze_with_finbert
 
 load_dotenv()
 
-MEMORY_FILE = "memoire_historique.json"
+MEMORY_FILE = "/tmp/memoire_historique.json" if os.getenv("VERCEL") else "memoire_historique.json"
 
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
