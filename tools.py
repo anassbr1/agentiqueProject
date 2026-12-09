@@ -2,21 +2,11 @@ import os
 import requests
 from datetime import datetime, timedelta
 from gdeltdoc import GdeltDoc, Filters
-from transformers import pipeline
 from dotenv import load_dotenv
 
 load_dotenv()
 
-print("Chargement de FinBERT en cours...")
-finbert_pipeline = pipeline(
-    "sentiment-analysis",
-    model="ProsusAI/finbert",
-    tokenizer="ProsusAI/finbert"
-)
-
-
 def collect_from_gdelt(query: str, max_records: int = 10) -> list[dict]:
-    """Récupère des articles récents depuis l'API officielle GDELT 2.0 (gratuit, sans clé)."""
     articles = []
     try:
         url = "https://api.gdeltproject.org/api/v2/doc/doc"
@@ -42,7 +32,6 @@ def collect_from_gdelt(query: str, max_records: int = 10) -> list[dict]:
     except Exception as e:
         print(f"[Erreur GDELT] {e}")
     return articles
-
 
 def collect_from_newsapi(query: str, max_records: int = 10) -> list[dict]:
     api_key = os.getenv("NEWSAPI_KEY")
@@ -75,17 +64,27 @@ def collect_from_newsapi(query: str, max_records: int = 10) -> list[dict]:
         print(f"[Erreur NewsAPI] {e}")
     return articles
 
-
 def analyze_with_finbert(articles: list[dict]) -> list[dict]:
     if not articles:
         return []
+    hf_token = os.getenv("HF_TOKEN", "")
+    headers = {"Authorization": f"Bearer {hf_token}"} if hf_token else {}
+    api_url = "https://router.huggingface.co/hf-inference/models/ProsusAI/finbert"
+
     titres = [art["titre"][:512] for art in articles]
-    predictions = finbert_pipeline(titres)
+    try:
+        resp = requests.post(api_url, headers=headers, json={"inputs": titres}, timeout=20)
+        results = resp.json()
+    except Exception:
+        results = []
 
     enriched = []
-    for art, pred in zip(articles, predictions):
-        label = pred["label"].lower()
-        conf = round(float(pred["score"]), 3)
+    for i, art in enumerate(articles):
+        label, conf = "neutral", 0.5
+        if isinstance(results, list) and i < len(results) and isinstance(results[i], list):
+            top = max(results[i], key=lambda x: x["score"])
+            label = top["label"].lower()
+            conf = round(float(top["score"]), 3)
         signed_score = conf if label == "positive" else (-conf if label == "negative" else 0.0)
         enriched.append({
             **art,
