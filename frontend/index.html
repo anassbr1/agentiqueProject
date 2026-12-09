@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgenticCore — Veille & Synthèse de Sentiment de Marché</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            ivory: '#FAF7F0',
+            sand: '#D8D2C2',
+            terracotta: '#B17457',
+            charcoal: '#4A4947',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen antialiased transition-colors duration-300">
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 border-b backdrop-blur-md header-bar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center brand-badge font-serif text-xl font-bold shadow-sm">
+          A
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight text-base">AgenticCore</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium pill-accent">
+              Projet #41 • M2
+            </span>
+          </div>
+          <p class="text-xs muted-text hidden md:block">Veille &amp; Synthèse Multi-Sources par Agents LangGraph</p>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium">
+        <a href="#architecture" class="nav-link">Architecture</a>
+        <a href="#console" class="nav-link">Console de Veille</a>
+        <a href="#dashboard" class="nav-link">Résultats</a>
+        <a href="#memoire-section" class="nav-link">Mémoire &amp; Sources</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <div id="api-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border surface-border">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="api-status-text">Vérification API...</span>
+        </div>
+
+        <button
+          id="theme-toggle"
+          type="button"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border surface-border btn-secondary transition"
+          aria-label="Basculer le thème clair/sombre"
+        >
+          <span id="theme-icon-sun" class="hidden">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </span>
+          <span id="theme-icon-moon">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+          </span>
+          <span id="theme-label">Mode Sombre</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+    <!-- SECTION 1: Présentation & Architecture AgenticCore -->
+    <section id="architecture" class="space-y-6">
+      <div class="card-surface rounded-2xl p-6 sm:p-8 border shadow-sm">
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium pill-accent">
+              <span>Master 2 • IA Agentique</span>
+              <span>•</span>
+              <span>Équipe AgenticCore</span>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] leading-tight tracking-tight">
+              Veille &amp; Synthèse de Sentiment de Marché Multi-Sources
+            </h1>
+            <p class="text-sm sm:text-base leading-relaxed muted-text max-w-2xl">
+              <strong>AgenticCore</strong> orchestre quatre agents spécialisés via <strong>LangGraph</strong> pour croiser la presse internationale (<strong>GDELT 2.0</strong>) et les médias financiers majeurs (<strong>NewsAPI</strong>), quantifier la polarité avec <strong>ProsusAI/finbert</strong>, détecter les divergences narratives grâce à une boucle de rétroaction adaptative, et rédiger une note institutionnelle enrichie par une mémoire historique persistante.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+            <div class="subcard rounded-xl p-4 border">
+              <div class="text-xs font-mono uppercase tracking-wider muted-text">Orchestration</div>
+              <div class="mt-1 font-semibold text-sm">LangGraph StateGraph</div>
+              <div class="mt-1 text-xs muted-text">Workflow cyclique à 4 nœuds &amp; checkpointer</div>
+            </div>
+            <div class="subcard rounded-xl p-4 border">
+              <div class="text-xs font-mono uppercase tracking-wider muted-text">NLP Financier</div>
+              <div class="mt-1 font-semibold text-sm">ProsusAI / FinBERT</div>
+              <div class="mt-1 text-xs muted-text">Scoring signé [-1, +1] &amp; confiance</div>
+            </div>
+            <div class="subcard rounded-xl p-4 border">
+              <div class="text-xs font-mono uppercase tracking-wider muted-text">Raisonnement LLM</div>
+              <div class="mt-1 font-semibold text-sm">Groq • gpt-oss-120b</div>
+              <div class="mt-1 text-xs muted-text">Arbitrage de divergence &amp; rédaction</div>
+            </div>
+            <div class="subcard rounded-xl p-4 border">
+              <div class="text-xs font-mono uppercase tracking-wider muted-text">Mémoire Long Terme</div>
+              <div class="mt-1 font-semibold text-sm">JSON Persistant</div>
+              <div class="mt-1 text-xs muted-text">Suivi longitudinal dans memoire_historique.json</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 4-Agent Architecture Diagram -->
+        <div class="mt-8 pt-6 border-t surface-border">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <h2 class="text-sm font-semibold uppercase tracking-wider muted-text">
+                Architecture Interactive du Pipeline Multi-Agents
+              </h2>
+              <p class="text-xs muted-text mt-0.5">Cliquez sur un agent pour inspecter son rôle, ses entrées/sorties et sa logique de transition.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded-md subcard border">
+              <span class="w-2 h-2 rounded-full accent-bg"></span>
+              Boucle conditionnelle active (max 2 tours)
+            </span>
+          </div>
+
+          <div class="relative">
+            <!-- Agents Flow Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch relative z-10">
+              <!-- Agent 1 -->
+              <button
+                type="button"
+                data-agent="collecteur"
+                class="agent-node active-agent text-left rounded-xl p-4 border transition-all duration-200 flex flex-col justify-between"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded pill-accent">Agent 01</span>
+                    <span class="agent-state-dot w-2.5 h-2.5 rounded-full bg-stone-400" data-dot="collecteur"></span>
+                  </div>
+                  <h3 class="mt-3 font-bold text-sm">Collecteur-Multi-Sources</h3>
+                  <p class="mt-1 text-xs muted-text">Interroge GDELT 2.0 &amp; NewsAPI, déduplique les titres.</p>
+                </div>
+                <div class="mt-3 pt-2 border-t surface-border text-[11px] font-mono muted-text">
+                  collect_from_gdelt / newsapi
+                </div>
+              </button>
+
+              <!-- Agent 2 -->
+              <button
+                type="button"
+                data-agent="analyste"
+                class="agent-node text-left rounded-xl p-4 border transition-all duration-200 flex flex-col justify-between"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded pill-accent">Agent 02</span>
+                    <span class="agent-state-dot w-2.5 h-2.5 rounded-full bg-stone-400" data-dot="analyste"></span>
+                  </div>
+                  <h3 class="mt-3 font-bold text-sm">Analyste-Sentiment</h3>
+                  <p class="mt-1 text-xs muted-text">Inférence FinBERT &amp; agrégation statistique par canal.</p>
+                </div>
+                <div class="mt-3 pt-2 border-t surface-border text-[11px] font-mono muted-text">
+                  ProsusAI/finbert
+                </div>
+              </button>
+
+              <!-- Agent 3 -->
+              <button
+                type="button"
+                data-agent="divergence"
+                class="agent-node text-left rounded-xl p-4 border transition-all duration-200 flex flex-col justify-between"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded pill-accent">Agent 03</span>
+                    <span class="agent-state-dot w-2.5 h-2.5 rounded-full bg-stone-400" data-dot="divergence"></span>
+                  </div>
+                  <h3 class="mt-3 font-bold text-sm">Détecteur-Divergence</h3>
+                  <p class="mt-1 text-xs muted-text">Repère les contradictions et décide d'une nouvelle collecte.</p>
+                </div>
+                <div class="mt-3 pt-2 border-t surface-border text-[11px] font-mono muted-text">
+                  decider_suite() ↺
+                </div>
+              </button>
+
+              <!-- Agent 4 -->
+              <button
+                type="button"
+                data-agent="redacteur"
+                class="agent-node text-left rounded-xl p-4 border transition-all duration-200 flex flex-col justify-between"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded pill-accent">Agent 04</span>
+                    <span class="agent-state-dot w-2.5 h-2.5 rounded-full bg-stone-400" data-dot="redacteur"></span>
+                  </div>
+                  <h3 class="mt-3 font-bold text-sm">Rédacteur-Note</h3>
+                  <p class="mt-1 text-xs muted-text">Consulte l'historique, rédige la synthèse et sauvegarde.</p>
+                </div>
+                <div class="mt-3 pt-2 border-t surface-border text-[11px] font-mono muted-text">
+                  gpt-oss-120b + Mémoire
+                </div>
+              </button>
+            </div>
+
+            <!-- Feedback Loop Indicator Bar -->
+            <div class="mt-3 flex items-center justify-center">
+              <div class="feedback-loop-banner inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-mono border">
+                <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Boucle de rétroaction : Détecteur-Divergence ➔ Collecteur-Multi-Sources (si itération &lt; 2 &amp; divergence majeure ou &lt; 5 articles)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Agent Inspector -->
+          <div id="agent-detail-panel" class="mt-4 subcard rounded-xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span id="detail-badge" class="text-xs font-mono font-semibold px-2 py-0.5 rounded pill-accent">Agent 01</span>
+                <h4 id="detail-title" class="font-bold text-sm">Collecteur-Multi-Sources (agent_collecteur)</h4>
+              </div>
+              <p id="detail-desc" class="text-xs sm:text-sm muted-text">
+                Interroge simultanément GDELT 2.0 (presse mondiale sur 14 jours) et NewsAPI (médias anglophones récents), puis déduplique les articles par titre dans MarketState.articles_bruts.
+              </p>
+            </div>
+            <div class="shrink-0 text-xs font-mono px-3 py-2 rounded-lg card-surface border space-y-0.5">
+              <div class="muted-text">Champs d'état mis à jour :</div>
+              <div id="detail-state" class="font-semibold accent-text">iteration, articles_bruts, logs_agents</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Console de Veille Interactive -->
+    <section id="console" class="card-surface rounded-2xl p-6 sm:p-8 border shadow-sm space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-2xl sm:text-3xl tracking-tight">Console de Veille Interactive</h2>
+          <p class="text-sm muted-text mt-1">
+            Saisissez un actif, une entreprise ou une thématique financière (de préférence en anglais pour GDELT &amp; NewsAPI).
+          </p>
+        </div>
+        <div id="execution-timer-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono border surface-border subcard">
+          <span class="w-2 h-2 rounded-full accent-bg animate-ping"></span>
+          <span>Exécution en cours : <strong id="elapsed-time">00:00</strong></span>
+        </div>
+      </div>
+
+      <form id="analyze-form" class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none muted-text">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </span>
+          <input
+            id="sujet-input"
+            type="text"
+            value="Nvidia"
+            required
+            maxlength="120"
+            placeholder="Ex : Nvidia, Tesla, Bitcoin, Crude Oil..."
+            class="w-full pl-11 pr-4 py-3 rounded-xl border input-field text-sm sm:text-base focus:outline-none transition"
+          />
+        </div>
+        <button
+          id="analyze-btn"
+          type="submit"
+          class="btn-primary px-6 py-3 rounded-xl font-semibold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition shadow-sm shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <svg id="analyze-btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span id="analyze-btn-text">Lancer l'analyse multi-agents</span>
+        </button>
+      </form>
+
+      <!-- Quick Suggestions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium muted-text mr-1">Suggestions rapides :</span>
+        <button type="button" class="quick-chip px-3 py-1 rounded-full text-xs font-medium border transition" data-topic="Nvidia">
+          Nvidia
+        </button>
+        <button type="button" class="quick-chip px-3 py-1 rounded-full text-xs font-medium border transition" data-topic="Tesla">
+          Tesla
+        </button>
+        <button type="button" class="quick-chip px-3 py-1 rounded-full text-xs font-medium border transition" data-topic="Bitcoin">
+          Bitcoin
+        </button>
+        <button type="button" class="quick-chip px-3 py-1 rounded-full text-xs font-medium border transition" data-topic="Crude Oil">
+          Crude Oil
+        </button>
+      </div>
+
+      <!-- Error Alert -->
+      <div id="error-banner" class="hidden rounded-xl p-4 border border-red-400/50 bg-red-500/10 text-sm text-red-700 dark:text-red-300 flex items-start gap-3">
+        <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <div>
+          <div class="font-semibold">Échec de l'analyse</div>
+          <p id="error-message" class="mt-0.5 text-xs opacity-90"></p>
+        </div>
+      </div>
+
+      <!-- 4-Step Execution Stepper -->
+      <div id="progress-container" class="hidden pt-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="step-card subcard rounded-xl p-3.5 border" data-step="1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold muted-text">ÉTAPE 1</span>
+              <span class="step-indicator text-xs font-mono">En attente</span>
+            </div>
+            <div class="mt-1.5 font-semibold text-sm">Collecte Multi-Sources</div>
+            <div class="text-xs muted-text mt-0.5">Requêtes GDELT 2.0 &amp; NewsAPI</div>
+          </div>
+
+          <div class="step-card subcard rounded-xl p-3.5 border" data-step="2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold muted-text">ÉTAPE 2</span>
+              <span class="step-indicator text-xs font-mono">En attente</span>
+            </div>
+            <div class="mt-1.5 font-semibold text-sm">Analyse FinBERT</div>
+            <div class="text-xs muted-text mt-0.5">Scoring NLP des titres financiers</div>
+          </div>
+
+          <div class="step-card subcard rounded-xl p-3.5 border" data-step="3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold muted-text">ÉTAPE 3</span>
+              <span class="step-indicator text-xs font-mono">En attente</span>
+            </div>
+            <div class="mt-1.5 font-semibold text-sm">Détection Divergence</div>
+            <div class="text-xs muted-text mt-0.5">Contradictions &amp; boucle éventuelle</div>
+          </div>
+
+          <div class="step-card subcard rounded-xl p-3.5 border" data-step="4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold muted-text">ÉTAPE 4</span>
+              <span class="step-indicator text-xs font-mono">En attente</span>
+            </div>
+            <div class="mt-1.5 font-semibold text-sm">Rédaction &amp; Mémoire</div>
+            <div class="text-xs muted-text mt-0.5">Note Groq &amp; sauvegarde JSON</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Tableau de Bord des Résultats -->
+    <section id="dashboard" class="space-y-6">
+      <!-- Empty State before first run -->
+      <div id="empty-dashboard" class="card-surface rounded-2xl p-10 border text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full pill-accent flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M3 3v18h18"></path>
+            <path d="m19 9-5 5-4-4-3 3"></path>
+          </svg>
+        </div>
+        <h3 class="font-serif text-2xl">Tableau de Bord Prêt</h3>
+        <p class="text-sm muted-text max-w-lg mx-auto">
+          Lancez une veille ci-dessus (par exemple sur <strong>Nvidia</strong> ou <strong>Tesla</strong>) pour visualiser la trace des agents, les scores comparatifs GDELT vs NewsAPI et la note de synthèse générée.
+        </p>
+      </div>
+
+      <!-- Results Content -->
+      <div id="results-dashboard" class="hidden space-y-6">
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card-surface rounded-xl p-4 border shadow-sm">
+            <div class="text-xs font-mono uppercase tracking-wider muted-text">Sujet Analysé</div>
+            <div id="kpi-topic" class="mt-1 text-xl font-bold truncate">—</div>
+            <div id="kpi-iterations" class="mt-1 text-xs muted-text">1 tour(s)</div>
+          </div>
+          <div class="card-surface rounded-xl p-4 border shadow-sm">
+            <div class="text-xs font-mono uppercase tracking-wider muted-text">Articles Analysés</div>
+            <div id="kpi-articles" class="mt-1 text-xl font-bold font-mono">0</div>
+            <div id="kpi-canals-count" class="mt-1 text-xs muted-text">GDELT &amp; NewsAPI</div>
+          </div>
+          <div class="card-surface rounded-xl p-4 border shadow-sm">
+            <div class="text-xs font-mono uppercase tracking-wider muted-text">Score Moyen Global</div>
+            <div id="kpi-avg-score" class="mt-1 text-xl font-bold font-mono">0.000</div>
+            <div id="kpi-sentiment-label" class="mt-1 text-xs muted-text">Polarité FinBERT</div>
+          </div>
+          <div class="card-surface rounded-xl p-4 border shadow-sm">
+            <div class="text-xs font-mono uppercase tracking-wider muted-text">Boucle de Rétroaction</div>
+            <div id="kpi-loop-status" class="mt-1 text-base font-bold">—</div>
+            <div class="mt-1 text-xs muted-text">Contrôle Agent Divergence</div>
+          </div>
+        </div>
+
+        <!-- Agent Trace & Divergence Analysis -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Trace des Agents -->
+          <div class="lg:col-span-7 card-surface rounded-2xl p-6 border shadow-sm flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-serif text-2xl">Trace d'Exécution des Agents</h3>
+                <p class="text-xs muted-text">Journal chronologique retourné par LangGraph (`logs_agents`)</p>
+              </div>
+              <span id="loop-alert-pill" class="hidden px-2.5 py-1 rounded-full text-xs font-mono font-semibold loop-badge">
+                ↺ Rétroaction déclenchée
+              </span>
+            </div>
+            <ol id="logs-list" class="space-y-2.5 flex-1"></ol>
+          </div>
+
+          <!-- Divergence & Canal Stats -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="card-surface rounded-2xl p-6 border shadow-sm">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-2.5 h-2.5 rounded-full accent-bg"></span>
+                <h3 class="font-serif text-2xl">Analyse de Divergence</h3>
+              </div>
+              <p id="divergence-text" class="text-sm leading-relaxed muted-text"></p>
+            </div>
+
+            <div class="card-surface rounded-2xl p-6 border shadow-sm">
+              <h3 class="font-serif text-xl mb-3">Synthèse Statistique par Canal</h3>
+              <div id="canal-stats-cards" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparative Charts (Chart.js) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card-surface rounded-2xl p-6 border shadow-sm">
+            <div class="mb-4">
+              <h3 class="font-serif text-2xl">Score Moyen FinBERT par Canal</h3>
+              <p class="text-xs muted-text">Comparaison directe entre GDELT (Presse Mondiale) et NewsAPI (Médias Majeurs) sur [-1, +1]</p>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="scoreChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-6 border shadow-sm">
+            <div class="mb-4">
+              <h3 class="font-serif text-2xl">Répartition Positif / Neutre / Négatif</h3>
+              <p class="text-xs muted-text">Distribution des polarités détectées par canal d'information</p>
+            </div>
+            <div class="h-64 relative">
+              <canvas id="distributionChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Note de Synthèse Institutionnelle -->
+        <div class="card-surface rounded-2xl p-6 sm:p-8 border shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b surface-border">
+            <div>
+              <span class="text-xs font-mono uppercase tracking-wider accent-text font-semibold">Note de Synthèse Institutionnelle</span>
+              <h3 class="font-serif text-2xl sm:text-3xl mt-0.5">Rapport d'Analyse Multi-Sources</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="copy-report-btn"
+                type="button"
+                class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold border surface-border inline-flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="copy-report-text">Copier Markdown</span>
+              </button>
+              <button
+                id="download-report-btn"
+                type="button"
+                class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition shadow-sm cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Télécharger le rapport (.md)</span>
+              </button>
+            </div>
+          </div>
+          <article id="report-markdown" class="markdown-body max-w-none"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Sources Analysées & Mémoire Historique -->
+    <section id="memoire-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Articles Table -->
+      <div class="lg:col-span-8 card-surface rounded-2xl p-6 border shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif text-2xl">Sources &amp; Articles Analysés</h3>
+            <p class="text-xs muted-text">Détail des articles collectés avec score FinBERT et lien source</p>
+          </div>
+          <span id="articles-count-badge" class="text-xs font-mono px-2.5 py-1 rounded-full subcard border self-start sm:self-auto">
+            0 article
+          </span>
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input
+            id="filter-search"
+            type="text"
+            placeholder="Filtrer par titre ou média..."
+            class="px-3 py-2 rounded-xl border input-field text-xs focus:outline-none"
+          />
+          <select id="filter-canal" class="px-3 py-2 rounded-xl border input-field text-xs focus:outline-none">
+            <option value="all">Tous les canaux</option>
+            <option value="GDELT">GDELT (Presse Mondiale)</option>
+            <option value="NewsAPI">NewsAPI (Médias Majeurs)</option>
+          </select>
+          <select id="filter-sentiment" class="px-3 py-2 rounded-xl border input-field text-xs focus:outline-none">
+            <option value="all">Tous les sentiments</option>
+            <option value="positive">Positif</option>
+            <option value="neutral">Neutre</option>
+            <option value="negative">Négatif</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border surface-border">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="subcard border-b surface-border text-[11px] font-mono uppercase tracking-wider muted-text">
+                <th class="py-3 px-3">Canal</th>
+                <th class="py-3 px-3">Source &amp; Titre</th>
+                <th class="py-3 px-3 whitespace-nowrap">Date</th>
+                <th class="py-3 px-3">Sentiment</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Score</th>
+              </tr>
+            </thead>
+            <tbody id="articles-tbody" class="divide-y surface-border">
+              <tr>
+                <td colspan="5" class="py-8 text-center text-xs muted-text">
+                  Aucun article chargé pour le moment. Lancez une analyse pour peupler le tableau.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Historical Memory Panel -->
+      <aside class="lg:col-span-4 card-surface rounded-2xl p-6 border shadow-sm flex flex-col space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-serif text-2xl">Mémoire Historique</h3>
+            <p class="text-xs muted-text font-mono">memoire_historique.json</p>
+          </div>
+          <button
+            id="refresh-history-btn"
+            type="button"
+            class="btn-secondary p-2 rounded-lg border surface-border transition cursor-pointer"
+            title="Actualiser la mémoire historique"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div id="history-list" class="space-y-3 overflow-y-auto max-h-[480px] pr-1">
+          <div class="text-xs muted-text py-6 text-center subcard rounded-xl border">
+            Chargement de la mémoire...
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="border-t surface-border mt-12 py-6 text-center text-xs muted-text">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>AgenticCore — Projet #41 • Master 2 IA Agentique</span>
+      <span class="font-mono">FastAPI • LangGraph • ProsusAI/finbert • Groq gpt-oss-120b</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.2/dist/purify.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

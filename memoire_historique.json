@@ -1,0 +1,22 @@
+{
+  "tesla": {
+    "date": "2026-12-06 12:53",
+    "stats": {
+      "GDELT (Presse Mondiale)": {
+        "total": 8,
+        "score_moyen": 0.0,
+        "positifs": 0,
+        "negatifs": 0,
+        "neutres": 8
+      },
+      "NewsAPI (Médias Majeurs)": {
+        "total": 7,
+        "score_moyen": 0.103,
+        "positifs": 1,
+        "negatifs": 0,
+        "neutres": 6
+      }
+    },
+    "resume_divergence": "Les sources GDELT et NewsAPI sont globalement neutres et ne présentent aucune contradiction majeure. Les articles GDELT se concentrent sur des rumeurs de fusion entre Tesla et SpaceX, des fonctionnalités VR et des aspects techniques, tandis que les articles NewsAPI couvrent des sujets variés (énergi"
+  }
+}
